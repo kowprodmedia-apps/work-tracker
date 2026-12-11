@@ -1,57 +1,63 @@
-Û^š›bh¥êß¢¹­…â'ŠØš–,ŞçÚº[C®+Ş²Š^­«b¢z'¶…ŠW’ÊË^ššè¾'^­ö¢•çKKHÛÜšÈ˜XÚÙ\ˆŒKˆ\HÈHœ™\Úİ\X˜\ÙH›Ú™XİY\ˆ™]šY]Ë‚‹KH[[\ŞYY\ÉÈ™XÛÜ™È\™Hš]˜]Kˆ[\ŞY\ˆXØÙ\ÜÈ\È[Z]YÈ™\ÜÈB‹KH[\ŞYYH^XÚ]HX›\Ú\È›İYÚH[\ŞYYK[Û›H™\Ü\]H]‚˜Ü™X]H^[œÚ[ÛˆYˆ›İ^\İÈØÜ\ÎÂ‚˜Ü™X]HX›HYˆ›İ^\İÈX›XËœ›Ùš[\È
-ˆY]ZYš[X\HÙ^H™Y™\™[˜Ù\È]]\Ù\œÊY
-HÛˆ[]HØ\ØØYKˆ\Ü^WÛ˜[YH^›İ[Y˜][	ÉËˆ[\ŞY\—Û˜[YH^›İ[Y˜][	ÉËˆZ[XYÙWÜ˜]H[Y\šXÊÊH›İ[Y˜][ÈÚXÚÈ
-Z[XYÙWÜ˜]HH
-KˆÜ™X]YØ][Y\İ[\ˆ›İ[Y˜][›İÊ
-Kˆ\]YØ][Y\İ[\ˆ›İ[Y˜][›İÊ
-BŠNÂ‚˜Ü™X]HX›HYˆ›İ^\İÈX›XË™[\ŞY\—Û[šÜÈ
-ˆY]ZYš[X\HÙ^HY˜][Ù[—Ü˜[™ÛWİ]ZY
+-- Work Tracker V1. Apply to a fresh Supabase project after review.
+-- All employees' records are private. Employer access is limited to reports the
+-- employee explicitly publishes through the employee-only report update path.
+create extension if not exists pgcrypto;
 
-Kˆ[\ŞYYWÚY]ZY›İ[™Y™\™[˜Ù\ÈX›XËœ›Ùš[\ÊY
-HÛˆ[]HØ\ØØYKˆ[\ŞY\—ÚY]ZY›İ[™Y™\™[˜Ù\È]]\Ù\œÊY
-HÛˆ[]HØ\ØØYKˆİ]\È^›İ[Y˜][	Ü[™[™ÉÈÚXÚÈ
-İ]\È[ˆ
-	Ü[™[™ÉË	ØXİ]™IË	Ü™]›ÚÙY	ÊJKˆÜ™X]YØ][Y\İ[\ˆ›İ[Y˜][›İÊ
-Kˆ[š\]YJ[\ŞYYWÚY[\ŞY\—ÚY
-BŠNÂ‚˜Ü™X]HX›HYˆ›İ^\İÈX›XËÛÜš×Ù[šY\È
-ˆY]ZYš[X\HÙ^HY˜][Ù[—Ü˜[™ÛWİ]ZY
+create table if not exists public.profiles (
+  id uuid primary key references auth.users(id) on delete cascade,
+  display_name text not null default '',
+  employer_name text not null default '',
+  mileage_rate numeric(8,3) not null default 0.67 check (mileage_rate >= 0),
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
 
-Kˆ[\ŞYYWÚY]ZY›İ[™Y™\™[˜Ù\ÈX›XËœ›Ùš[\ÊY
-HÛˆ[]HØ\ØØYKˆ[Wİ\H^›İ[ÚXÚÈ
-[Wİ\H[ˆ
-	ÜÚY	Ë	İš\	Ë	Ü^[Y[	Ë	Ü™\Ü	ÊJKˆÛÜš×Ù]H]H›İ[Y˜][İ\œ™[Ù]Kˆ]HœÛÛ˜ˆ›İ[Y˜][	ŞßIÎšœÛÛ˜‹ˆX›\ÚYØ][Y\İ[\‹ˆÜ™X]YØ][Y\İ[\ˆ›İ[Y˜][›İÊ
-Kˆ\]YØ][Y\İ[\ˆ›İ[Y˜][›İÊ
-BŠNÂ˜Ü™X]H[™^Yˆ›İ^\İÈÛÜš×Ù[šY\×ÛİÛ™\—Ù]HÛˆX›XËÛÜš×Ù[šY\Ê[\ŞYYWÚYÛÜš×Ù]H\ØÊNÂ˜Ü™X]H[™^Yˆ›İ^\İÈ[\ŞY\—Û[šÜ×Ù[\ŞY\—Üİ]\ÈÛˆX›XË™[\ŞY\—Û[šÜÊ[\ŞY\—ÚYİ]\ÊNÂ‚˜[\ˆX›HX›XËœ›Ùš[\È[˜X›H›İÈ]™[ÙXİ\š]NÂ˜[\ˆX›HX›XË™[\ŞY\—Û[šÜÈ[˜X›H›İÈ]™[ÙXİ\š]NÂ˜[\ˆX›HX›XËÛÜš×Ù[šY\È[˜X›H›İÈ]™[ÙXİ\š]NÂ‚˜Ü™X]HÛXŞHœ›Ùš[HİÛ™\ˆ™XYˆÛˆX›XËœ›Ùš[\È›ÜˆÙ[Xİ\Ú[™È
-YH]]ZY
+create table if not exists public.employer_links (
+  id uuid primary key default gen_random_uuid(),
+  employee_id uuid not null references public.profiles(id) on delete cascade,
+  employer_id uuid not null references auth.users(id) on delete cascade,
+  status text not null default 'pending' check (status in ('pending','active','revoked')),
+  created_at timestamptz not null default now(),
+  unique(employee_id, employer_id)
+);
 
-JNÂ˜Ü™X]HÛXŞHœ›Ùš[HİÛ™\ˆ[œÙ\ˆÛˆX›XËœ›Ùš[\È›Üˆ[œÙ\Ú]ÚXÚÈ
-YH]]ZY
+create table if not exists public.work_entries (
+  id uuid primary key default gen_random_uuid(),
+  employee_id uuid not null references public.profiles(id) on delete cascade,
+  entry_type text not null check (entry_type in ('shift','trip','payment','report')),
+  work_date date not null default current_date,
+  data jsonb not null default '{}'::jsonb,
+  published_at timestamptz,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+create index if not exists work_entries_owner_date on public.work_entries(employee_id, work_date desc);
+create index if not exists employer_links_employer_status on public.employer_links(employer_id, status);
 
-JNÂ˜Ü™X]HÛXŞHœ›Ùš[HİÛ™\ˆ\]HˆÛˆX›XËœ›Ùš[\È›Üˆ\]H\Ú[™È
-YH]]ZY
+alter table public.profiles enable row level security;
+alter table public.employer_links enable row level security;
+alter table public.work_entries enable row level security;
 
-JHÚ]ÚXÚÈ
-YH]]ZY
+create policy "profile owner read" on public.profiles for select using (id = auth.uid());
+create policy "profile owner insert" on public.profiles for insert with check (id = auth.uid());
+create policy "profile owner update" on public.profiles for update using (id = auth.uid()) with check (id = auth.uid());
 
-JNÂ‚˜Ü™X]HÛXŞH™[\ŞYYHX[˜YÙ\È[\ŞY\ˆ[šÜÈˆÛˆX›XË™[\ŞY\—Û[šÜÂˆ›Üˆ[\Ú[™È
-[\ŞYYWÚYH]]ZY
+create policy "employee manages employer links" on public.employer_links
+  for all using (employee_id = auth.uid()) with check (employee_id = auth.uid());
+create policy "employer reads own active links" on public.employer_links
+  for select using (employer_id = auth.uid() and status = 'active');
 
-JHÚ]ÚXÚÈ
-[\ŞYYWÚYH]]ZY
+create policy "employee owns all work entries" on public.work_entries
+  for all using (employee_id = auth.uid()) with check (employee_id = auth.uid());
+create policy "employer reads published reports only" on public.work_entries
+  for select using (
+    entry_type = 'report' and published_at is not null and exists (
+      select 1 from public.employer_links l
+      where l.employee_id = work_entries.employee_id
+        and l.employer_id = auth.uid()
+        and l.status = 'active'
+    )
+  );
 
-JNÂ˜Ü™X]HÛXŞH™[\ŞY\ˆ™XYÈİÛˆXİ]™H[šÜÈˆÛˆX›XË™[\ŞY\—Û[šÜÂˆ›ÜˆÙ[Xİ\Ú[™È
-[\ŞY\—ÚYH]]ZY
-
-H[™İ]\ÈH	ØXİ]™IÊNÂ‚˜Ü™X]HÛXŞH™[\ŞYYHİÛœÈ[ÛÜšÈ[šY\ÈˆÛˆX›XËÛÜš×Ù[šY\Âˆ›Üˆ[\Ú[™È
-[\ŞYYWÚYH]]ZY
-
-JHÚ]ÚXÚÈ
-[\ŞYYWÚYH]]ZY
-
-JNÂ˜Ü™X]HÛXŞH™[\ŞY\ˆ™XYÈX›\ÚY™\ÜÈÛ›HˆÛˆX›XËÛÜš×Ù[šY\Âˆ›ÜˆÙ[Xİ\Ú[™È
-ˆ[Wİ\HH	Ü™\Ü	È[™X›\ÚYØ]\È›İ[[™^\İÈ
-ˆÙ[XİHœ›ÛHX›XË™[\ŞY\—Û[šÜÈˆÚ\™H™[\ŞYYWÚYHÛÜš×Ù[šY\Ë™[\ŞYYWÚYˆ[™™[\ŞY\—ÚYH]]ZY
-
-Bˆ[™œİ]\ÈH	ØXİ]™IÂˆ
-Bˆ
-NÂ‚‹KH[XZ[ÛÛ™š\›X][Ûˆ[™\ÜİÛÜ™™XÛİ™\HÚİ[™H[˜X›Y[ˆİ\X˜\ÙH]]‚‹KH]ZXÚÈ[›ØÚÈSˆ\È™]™\ˆÙ[Èİ\X˜\ÙH[™]\İ™H\ÚYÛ‹Y]šXÙK‚
+-- Email confirmation and password recovery should be enabled in Supabase Auth.
+-- Quick unlock PIN is never sent to Supabase and must be hashed on-device.

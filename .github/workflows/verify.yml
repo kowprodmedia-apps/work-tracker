@@ -1,1 +1,22 @@
-Û^š›bh¥êß¢¹­…â'ŠØš–,ŞçÚº[C®+Ş²Š^­«b¢z'¶…ŠW’ÊË^ššè¾'^­ö¢•ç[˜[YNˆ™\šYHÛÜšÈ˜XÚÙ\‚‚›Û‚ˆ\Ú‚ˆœ˜[˜Ú\ÎˆÛXZ[—Bˆ[Ü™\]Y\İ‚ˆœ˜[˜Ú\ÎˆÛXZ[—B‚œ\›Z\ÜÚ[ÛœÎ‚ˆÛÛ[Îˆ™XY‚š›ØœÎ‚ˆ™\šYN‚ˆ[œË[ÛˆX[K[]\İˆİ\Î‚ˆH\Ù\ÎˆXİ[ÛœËØÚXÚÛİ]ˆH\Ù\ÎˆXİ[ÛœËÜÙ]\[›ÙPˆÚ]‚ˆ›ÙK]™\œÚ[ÛˆŒ‚ˆH[ˆœH[œİ[K[›ËX]Y]K[›ËY[™ˆH[ˆœH[ˆZ[ˆH[ˆœH\İ
+name: Verify Work Tracker
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install --no-audit --no-fund
+      - run: npm run build
+      - run: npm test

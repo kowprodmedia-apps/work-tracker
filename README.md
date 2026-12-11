@@ -1,2 +1,28 @@
-Û^š›bh¥êß¢¹­…â'ŠØš–,ŞçÚº[C®+Ş²Š^­«b¢z'¶…ŠW’ÊË^ššè¾'^­ö¢•çHÈÛÜšÈ˜XÚÙ\‚‚“[Øš[KYš\œİ[YKZ[XYÙK[™^[Y[˜XÚÙ\‹ˆHİ\œ™[š]˜]H™]H\ÈH
-Š™šXİ[Û˜[œ›İÜÙ\‹[ØØ[[[ÊŠˆ\Ú[™ÈØ[\H™XÛÜ™È›Üˆ›Ü™[ˆYH]›Üİ\ˆÛYHÙ\šXÙ\Ëˆ]\È›İÛÛ›™XİYÈ^\›ÛÙ\È›İ˜XÚÈØØ][Û‹[™]\İ›İ™H\ÙYÚ]™X[[\Ş[Y[]K‚‚ˆÈÈİ\œ™[™]B‚‹HÛ™K]\ÛØÚÈ[‹Ûİ]Y]X›HÚYËœ™XZÈ[K[™ÛÜœ™Xİ[Ûˆ\İÜK‚‹HZ[XYÙH[HH\İ[˜ÙHÜˆÙÛY]\‹]ZXÚÈ™\X]ÙˆHØ]™Yš\[™š]˜]Hš\›İ\Ë‚‹HÜ[Û˜[ØYÙ\È[™Z[XYÙH^[Y[™XÛÜ™Ë‚‹H]K\˜[™ÙHİ][Y[ÈÚ]œ›İÜÙ\‹YÙ[™\˜]Yš[X›Hˆ[™ÔÕˆ^Ü‚‹H^XÚ]X›\Úİ[œX›\ÚÛÛ›Û[™H[Z]Y[\ŞY\‹]šY]È™]šY]Ë‚‹HYÚÙ\šÈ\X\˜[˜ÙKY]X›H™Z[X\œÙ[Y[˜]KØØ[[[È™\Ù][™Ü[Û˜[Ø[YZ\ÚSˆÛÛ™[šY[˜ÙHØÚË‚‹H[Y]È\œÚ\İ[ˆHİ\œ™[œ›İÜÙ\‰ÜÈØØ[İÜ˜YÙKˆ^HÈ›İŞ[˜Ú›Ûš^™H™]ÙY[ˆ]šXÙ\Ë‚‚XØÛİ[ÚYÛ‹Z[‹™XÛİ™\KŞ[˜ÙY™XÛÜ™Ë[\ŞY\ˆ[š]][ÛœËÙ\™\‹Y[™›Ü˜ÙY[\ŞY\ˆ\›Z\ÜÚ[ÛœË[™Ù™›[™HŞ[˜Ú›Ûš^˜][Ûˆ\™H›İ[˜X›Y[ˆ\È[[ËˆHİ\X˜\ÙHØÚ[XHİ\\ˆ\È[ˆİ\X˜\ÙKÜØÚ[XKœÜ[È\H[™™]šY]È]ÛÛ™šYİ\™H]][™“Ë[ˆÛÛ›™XİH›ÙXİ[Ûˆ]H^Y\ˆ™Y›Ü™H[˜X›[™È™X[XØÛİ[Ë‚‚ˆÈÈ[ˆØØ[B‚˜Ú›œH[œİ[›œH[ˆ]‚›œH[ˆZ[›œH\İ˜‚ˆÈÈ™]H™[X\ÙH›İ[™\B‚’ÙY\HšXİ[Û˜[Ø[\H]H[[İ\X˜\ÙH]][XØ][Û‹XØÛİ[™XÛİ™\K›İË[]™[ÙXİ\š]K[\ŞY\ˆ\ÛÛ][Û‹Ş[˜Ú›Ûš^˜][Û‹™\ÜYÚ[˜][Û‹[™[Øš[HXØÙ\ÜÚXš[]H]™H™Y[ˆ\İYˆHSˆ\ÈHØØ[š]˜XŞHÛÛ™[šY[˜ÙK™]™\ˆ[ˆXØÛİ[Ü™Y[X[‚
+# Work Tracker
+
+Mobile-first time, mileage, and payment tracker. The current private beta is a **fictional, browser-local demo** using sample records for Jordan Lee at Northstar Home Services. It is not connected to payroll, does not track location, and must not be used with real employment data.
+
+## Current beta
+
+- One-tap clock in/out, editable shifts, break entry, and correction history.
+- Mileage entry by distance or odometer, quick repeat of a saved trip, and private trip notes.
+- Optional wages and mileage payment records.
+- Date-range statements with browser-generated printable PDF and CSV export.
+- Explicit publish/unpublish control and a limited employer-view preview.
+- Light/dark appearance, editable reimbursement rate, local demo reset, and optional salted-hash PIN convenience lock.
+- All edits persist in the current browser's local storage. They do not synchronize between devices.
+
+Account sign-in, recovery, synced records, employer invitations, server-enforced employer permissions, and offline synchronization are not enabled in this demo. The Supabase schema starter is in `supabase/schema.sql`; apply and review it, configure Auth and RLS, then connect the production data layer before enabling real accounts.
+
+## Run locally
+
+```sh
+npm install
+npm run dev
+npm run build
+npm test
+```
+
+## Beta release boundary
+
+Keep the fictional sample data until Supabase authentication, account recovery, row-level security, employer isolation, synchronization, report pagination, and mobile accessibility have been tested. The PIN is a local privacy convenience, never an account credential.

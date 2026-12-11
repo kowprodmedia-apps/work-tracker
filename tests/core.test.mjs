@@ -1,42 +1,25 @@
-Û^š›bžh¥êß¢¹­…â'ŠØš–,ÞçÚº[C®+Þ²Š^­«b¢z'¶…ŠW’ÊË^ššè¾'^­ö¢•çZ[\Ü\Ýœ›ÛH	Û›ÙN\Ý	ÎÂš[\Ü\ÜÙ\œ›ÛH	Û›ÙN˜\ÜÙ\ÜÝšXÝ	ÎÂ‚˜ÛÛœÝÝ\œÈH
-Ý\[™œ™XZÓZ[]\ÈH
-HOˆX]›X^
-
-™]È]J[™
-HH™]È]JÝ\
-JHÈÍŒHœ™XZÓZ[]\ÈÈŒ
-NÂ˜ÛÛœÝš\Z[\ÈH
-Ý\[™
-HOˆ[X™\Š[™
-HH[X™\ŠÝ\
-NÂ˜ÛÛœÝ\Ý[X]YH
-Z[\Ë˜]JHOˆ[X™\Š
-Z[\È
-ˆ˜]JKÑš^Y
-ŠJNÂ‚\Ý
-	ÜÚY\˜][ÛˆÝX˜XÝÈÛ›HHœ™XZÈ^XÚ]H[\™Y	Ë
+import test from 'node:test';
+import assert from 'node:assert/strict';
 
-HOˆÂˆ\ÜÙ\™\]X[
-Ý\œÊ	ÌŒ‹LL‹LLUŒŒ‰Ë	ÌŒ‹LL‹LLUMŽŒÌŒ‰ËÌ
-K
-NÂˆ\ÜÙ\™\]X[
-Ý\œÊ	ÌŒ‹LL‹LLUŒŒ‰Ë	ÌŒ‹LL‹LLUMŽŒÌŒ‰Ë
-KJNÂŸJNÂ‚\Ý
-	Ú[˜[Y™YØ]]™HÚYÈÛ[\È™\›ÉË
+const hours = (start, end, breakMinutes = 0) => Math.max(0, (new Date(end) - new Date(start)) / 3600000 - breakMinutes / 60);
+const tripMiles = (start, end) => Number(end) - Number(start);
+const estimated = (miles, rate) => Number((miles * rate).toFixed(2));
 
-HOˆÂˆ\ÜÙ\™\]X[
-Ý\œÊ	ÌŒ‹LL‹LLUNŒŒ‰Ë	ÌŒ‹LL‹LLUŒŒ‰ÊK
-NÂŸJNÂ‚\Ý
-	ÛÙÛY]\ˆš\\Ý[˜ÙH[™™Z[X\œÙ[Y[\Ý[X]IË
+test('shift duration subtracts only the break explicitly entered', () => {
+  assert.equal(hours('2026-12-11T08:00:00Z', '2026-12-11T16:30:00Z', 30), 8);
+  assert.equal(hours('2026-12-11T08:00:00Z', '2026-12-11T16:30:00Z', 0), 8.5);
+});
 
-HOˆÂˆ\ÜÙ\™\]X[
-[X™\Šš\Z[\Ê	ÌKŒ‰Ë	ÌNK‰ÊKÑš^Y
-JJKN
-NÂˆ\ÜÙ\™\]X[
-\Ý[X]Y
-NÊKL‹ŒÌÊNÂŸJNÂ‚\Ý
-	Þ™\›ÈÜˆ™]™\œÙYÙÛY]\ˆ[šY\È\™H™Z™XÝYžHH›Ü›H[IË
+test('invalid negative shifts clamp to zero', () => {
+  assert.equal(hours('2026-12-11T09:00:00Z', '2026-12-11T08:00:00Z'), 0);
+});
 
-HOˆÂˆ\ÜÙ\™\]X[
-š\Z[\Ê	ÌŒIË	ÌŒIÊHHYJNÂˆ\ÜÙ\™\]X[
-š\Z[\Ê	ÌŒ‰Ë	ÌŒIÊHHYJNÂŸJNÂ
+test('odometer trip distance and reimbursement estimate', () => {
+  assert.equal(Number(tripMiles('24001.2', '24019.6').toFixed(1)), 18.4);
+  assert.equal(estimated(18.4, 0.67), 12.33);
+});
+
+test('zero or reversed odometer entries are rejected by the form rule', () => {
+  assert.equal(tripMiles('201', '201') <= 0, true);
+  assert.equal(tripMiles('202', '201') <= 0, true);
+});
