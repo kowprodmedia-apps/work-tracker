@@ -1,0 +1,3 @@
+# V1: Quick Unlock
+
+Optional device-specific four- or six-digit PIN (six recommended) after full username/password authentication. Never accept a PIN alone as remote account authentication. Require full authentication on new devices, expired/revoked sessions, PIN reset, and repeated failed attempts. Provide configurable automatic locking and stay-unlocked option. Never store plaintext PINs; use secure device-bound verification where supported and rate-limit attempts. A browser-local lock is a convenience/privacy layer, not a substitute for server authorization or protection against a compromised device. Evaluate platform passkeys/WebAuthn for stronger device authentication. Test logout, session expiry, offline behavior, recovery and bypass resistance before release.
