@@ -26,7 +26,7 @@ jobs:
           mkdir -p "$RUNNER_TEMP/beta-preview"
           cp -R dist/. "$RUNNER_TEMP/beta-preview/"
           git switch --orphan beta-preview
-          git rm -rf . >/dev/null 2>&1 || true
+          git clean -fdx
           cp -R "$RUNNER_TEMP/beta-preview/." .
           git add -A
           git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m 'Store private beta preview build'
