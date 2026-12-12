@@ -60,17 +60,17 @@ html[data-palette='fresh']:not([data-theme='dark']) .sidebar,html[data-palette='
   .topbar-lock { display: none !important; }
   .mobile-nav {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) 54px minmax(0, 1fr);
+    grid-template-columns: minmax(0, 1fr) 64px minmax(0, 1fr);
     align-items: start;
     gap: 1px;
   }
   .mobile-nav-group { display: flex; min-width: 0; }
   .mobile-nav-group button { font-size: clamp(9px, 2.8vw, 12px); }
   .mobile-nav .mobile-lock {
-    width: 54px;
-    height: 54px;
-    min-height: 54px;
-    margin-top: -18px;
+    width: 64px;
+    height: 64px;
+    min-height: 64px;
+    margin-top: -22px;
     border-radius: 50%;
     background: #ff806f;
     color: #341813;
@@ -79,6 +79,6 @@ html[data-palette='fresh']:not([data-theme='dark']) .sidebar,html[data-palette='
     font-size: 11px;
     line-height: 1;
   }
-  .mobile-nav .mobile-lock svg { width: 23px; height: 23px; }
+  .mobile-nav .mobile-lock svg { width: 26px; height: 26px; }
   .mobile-nav .mobile-lock:focus-visible { outline: 3px solid #9b3d32; outline-offset: 3px; }
 }
