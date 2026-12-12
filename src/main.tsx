@@ -35,11 +35,12 @@ const formatDate = (s:string) => new Date(`${s}T12:00:00`).toLocaleDateString('e
 const hoursFor = (s:Shift) => s.end ? Math.max(0,(new Date(s.end).getTime()-new Date(s.start).getTime())/3600000-(s.breakMinutes||0)/60) : 0;
 const hashPin = async (pin:string, salt=crypto.getRandomValues(new Uint8Array(16))) => { const bytes=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(`${Array.from(salt).join('.')}:${pin}`)); return `${Array.from(salt).join('.')}:${Array.from(new Uint8Array(bytes)).join('.')}`; };
 function readState():State { try { const raw=localStorage.getItem(key); return raw?{...initial,...JSON.parse(raw)}:initial; } catch { return initial; } }
-function App({ startingState, saveState, saveStatus, signOut }: {
+function App({ startingState, saveState, saveStatus, signOut, clearDevicePin }:  {
   startingState: State;
-  saveState: (state: State) => void;
+  saveState: (state: State, retry?: boolean) => void;
   saveStatus: string;
   signOut: () => Promise<void>;
+  clearDevicePin: () => void;
 }){
  const [state,setState]=useState<State>(startingState); const [page,setPage]=useState<Page>('Home'); const [modal,setModal]=useState<'trip'|'edit'|'payment'|'pin'|'auth'|null>(null);
  const [nowTick,setNowTick]=useState(Date.now()); const [range,setRange]=useState<'This week'|'Last week'|'This month'|'Custom'>('This week'); const [startDate,setStartDate]=useState(day(6)); const [endDate,setEndDate]=useState(day(0));
@@ -60,12 +61,16 @@ function App({ startingState, saveState, saveStatus, signOut }: {
  const savePayment=(e:React.FormEvent)=>{e.preventDefault();const amount=Number(payAmount);if(!Number.isFinite(amount)||amount<=0){setError('Enter an amount greater than zero.');return;}setState(x=>({...x,payments:[{id:uid(),type:payType,date:payDate,amount,note:payNote.trim()},...x.payments]}));setModal(null);setPayAmount('');setPayNote('');setError('');say('Payment recorded');};
  const savePin=async(e:React.FormEvent)=>{e.preventDefault();if(!/^(\d{4}|\d{6})$/.test(pinDraft)){setError('Choose a four- or six-digit PIN.');return;}const pinHash=await hashPin(pinDraft);setState(x=>({...x,pinHash,locked:false}));setPinDraft('');setError('');setModal(null);say('Quick unlock is on for this device');};
  const unlockWithPin=async()=>{if(state.pinHash){const [salt]=state.pinHash.split(':');const saltBytes=new Uint8Array(salt.split('.').map(Number));if(await hashPin(pinDraft,saltBytes)===state.pinHash){setState(x=>({...x,locked:false}));setModal(null);setError('');}else setError('That PIN didn’t match. Use your full account sign-in if you’ve forgotten it.');}};
- const downloadCsv=()=>{const rows=[['Type','Date','Description','Hours','Miles','Amount','Notes'],...reportShifts.map(s=>['Shift',s.date,'Work hours',hoursFor(s).toFixed(2),'','','']),...reportTrips.map(t=>['Mileage',t.date,t.purpose,'',t.miles.toFixed(2),(t.miles*state.mileageRate).toFixed(2),includeNotes?t.note:''])];const csv=rows.map(r=>r.map(v=>`"${String(v).replaceAll('"','""')}"`).join(',')).join('\r\n');const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download=`work-tracker-${selectedRange.a}-to-${selectedRange.b}.csv`;a.click();URL.revokeObjectURL(a.href);};
+ const downloadCsv=()=>{const rows = [
+    ['Type','Date','Description','Hours','Miles','Amount','Notes'],
+    ...(reportType === 'Mileage statement' ? [] : reportShifts.map(s => ['Shift', s.date, 'Work hours', hoursFor(s).toFixed(2), '', '', includeNotes ? s.note : ''])),
+    ...(reportType === 'Timesheet' ? [] : reportTrips.map(t => ['Mileage', t.date, t.purpose, '', t.miles.toFixed(2), (t.miles * state.mileageRate).toFixed(2), includeNotes ? t.note : ''])),
+  ];const csv=rows.map(r=>r.map(v=>`"${String(/^[\s]*[=+@-]|^[\t\r\n]/.test(v) ? "'" + v : v).replaceAll('"','""')}"`).join(',')).join('\r\n');const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download=`work-tracker-${selectedRange.a}-to-${selectedRange.b}.csv`;a.click();URL.revokeObjectURL(a.href);};
  const exportPdf=()=>{setPage('Reports');setTimeout(()=>window.print(),100);};
  const startShift=()=>{if(live){closeShift();return;}setState(x=>({...x,shifts:[{id:uid(),date:day(0),start:new Date().toISOString(),breakMinutes:0,note:''},...x.shifts]}));say('You’re on the clock');};
  const navItems:Page[]=['Home','Hours','Mileage','Reports','Payments','Settings'];
  const pageTitle=page==='Home'?'Overview':page==='Employer portal'?'Employer portal':page;
- if(state.locked) return <main className="lock-screen"><div className="brand-mark">WT</div><small>WORK TRACKER � THIS DEVICE</small><h1>Quick unlock</h1><p>Enter your PIN to continue. Full account sign-in remains available if you need it.</p><form onSubmit={e=>{e.preventDefault();void unlockWithPin()}}><input autoFocus type="password" inputMode="numeric" autoComplete="one-time-code" maxLength={6} value={pinDraft} onChange={e=>setPinDraft(e.target.value.replace(/\D/g,''))} placeholder=""/><button className="primary">Unlock</button></form><button className="text-button" onClick={()=>{setState(x=>({...x,locked:false}));setModal('auth');}}>Use username and password</button>{error&&<p className="error">{error}</p>}</main>;
+ if(state.locked) return <main className="lock-screen"><div className="brand-mark">WT</div><small>WORK TRACKER � THIS DEVICE</small><h1>Quick unlock</h1><p>Enter your PIN to continue. Full account sign-in remains available if you need it.</p><form onSubmit={e=>{e.preventDefault();void unlockWithPin()}}><input autoFocus type="password" inputMode="numeric" autoComplete="one-time-code" maxLength={6} value={pinDraft} onChange={e=>setPinDraft(e.target.value.replace(/\D/g,''))} placeholder=""/><button className="primary">Unlock</button></form><button className="text-button" onClick={()=>void signOut().then(()=>clearDevicePin()).catch(()=>setError('Could not sign out. Please try again.'))}>Sign out and reset this device’s PIN</button>{error&&<p className="error">{error}</p>}</main>;
  return <div className="app-shell">
   <aside className="sidebar"><div className="brand"><div className="brand-mark">WT</div><span>Work Tracker</span></div><div className="demo-chip"><span/> PRIVATE WORKSPACE</div><div className="side-label">YOUR WORK</div><nav className="side-nav">{navItems.map((n,i)=><button key={n} className={page===n?'active':''} onClick={()=>setPage(n)}><Icon name={['home','clock','route','file','wallet','settings'][i]}/>{n}{n==='Reports'&&<span className="nav-count">PDF</span>}</button>)}</nav><div className="sidebar-bottom"><div className="avatar">WT</div><div><strong>Work Tracker user</strong><small>Signed in</small></div><button className="icon-btn" title="Settings" onClick={()=>setPage('Settings')}><Icon name="more"/></button></div></aside>
   <div className="main-column"><header className="topbar"><div className="mobile-brand"><div className="brand-mark">WT</div> Work Tracker</div><div className="topbar-left"><div className="crumb">Workspace <span>/</span> <b>{page==='Home'?'Overview':page}</b></div></div><div className="topbar-right"><span className="demo-status"><i/> {saveStatus}</span><button className="icon-btn" title={state.pinHash?'Lock this device':'Set up quick unlock'} onClick={()=>{setError('');if(state.pinHash){setState(x=>({...x,locked:true}));setPinDraft('');setModal('pin')}else setModal('pin')}}><Icon name="lock"/></button><button className="settings-shortcut" onClick={()=>setPage('Settings')} aria-label="Settings"><Icon name="settings"/><span>Settings</span></button></div></header>
@@ -100,7 +105,7 @@ function App({ startingState, saveState, saveStatus, signOut }: {
         }
       }}/><span>/ mile</span></div></div><div className="setting-row"><div><strong>Quick unlock PIN</strong><span>{state.pinHash?'On for this device':'Optional � 4 or 6 digits'}</span></div><div className="setting-actions">{state.pinHash&&<button className="outline-btn" onClick={()=>{setState(x=>({...x,locked:true}));setPinDraft('');setModal('pin')}}>Lock now</button>}<button className="outline-btn" onClick={()=>{setModal('pin');setError('')}}>{state.pinHash?'Change PIN':'Set up PIN'}</button></div></div><div className="setting-row"><div><strong>Appearance</strong><span>Choose a comfortable view</span></div><select aria-label="Appearance" value={state.theme||'light'} onChange={e=>setState(x=>({...x,theme:e.target.value as 'light'|'dark'}))}><option value="light">Light</option><option value="dark">Dark</option></select></div><div className="setting-row"><div><strong>Color theme</strong><span>Choose a background mood; coral stays as your highlight</span></div><select aria-label="Color theme" value={state.palette||'classic'} onChange={e=>setState(x=>({...x,palette:e.target.value as 'classic'|'warm'|'fresh'}))}><option value="classic">Classic</option><option value="warm">Warm</option><option value="fresh">Fresh</option></select></div><div className="setting-row"><div><strong>Export defaults</strong><span>Choose what new statements include</span></div><button className="outline-btn" onClick={()=>setIncludeNotes(!includeNotes)}>{includeNotes?'Notes included':'Notes excluded'}</button></div></section><section className="settings-card"><div className="setting-row"><div><strong>Account</strong><span role="status">{saveStatus}</span></div><button className="outline-btn" onClick={()=>void signOut().catch(()=>say('Could not sign out. Save your changes and try again.'))}>Sign out</button></div></section></>}
   {page==='Employer portal'&&<><section className="portal-banner"><div className="portal-art"><Icon name="building"/></div><div className="eyebrow">OPTIONAL EMPLOYER VIEW</div><h2>Your employer sees only what you share.</h2><p>Unpublished shifts, mileage, payment details, and private notes stay yours. Here’s the limited view an invited employer would get.</p><button className="primary-btn" onClick={()=>{setPage('Reports');say('Choose a statement to share')}}>Manage shared statements</button></section><div className="section-heading"><div><h2>Published statements</h2><p>A read-only copy of reports you choose to share.</p></div><span className="small-pill">{state.published?'1 shared':'0 shared'}</span></div>{state.published?<div className="record-list"><div className="record-row static-row"><div className="record-icon blue-tint"><Icon name="file"/></div><div className="record-main"><strong>Mileage statement � {formatDate(selectedRange.a)}-{formatDate(selectedRange.b)}</strong><span>{reportTrips.length} trips � {reportTrips.reduce((a,t)=>a+t.miles,0).toFixed(1)} business miles</span></div><button className="outline-btn" onClick={()=>setPage('Reports')}>View report</button></div></div>:<div className="empty-state"><div className="record-icon blue-tint"><Icon name="file"/></div><strong>No statements shared</strong><span>When you publish a statement, it will appear here.</span></div>}<div className="portal-boundary"><Icon name="shield"/><span><strong>Private by default</strong> Employers can’t see your live clock, unpublished entries, payment confirmations, or personal notes.</span></div></>}
-  <footer className="app-footer"><span>Work Tracker</span><span role="status">{saveStatus}</span></footer>
+  <footer className="app-footer"><span>Work Tracker</span><span role="status">{saveStatus}</span>{saveStatus.startsWith('Changes unsaved') && <button className="outline-btn" onClick={() => saveState(state, true)}>Retry save</button>}</footer>
   </main>
   <nav className="mobile-nav">{(['Home','Hours','Mileage','Reports','Payments'] as Page[]).map((n,i)=><button key={n} className={page===n?'selected':''} onClick={()=>setPage(n)}><Icon name={['home','clock','route','file','wallet'][i]}/><span>{n}</span></button>)}</nav>
   </div>
@@ -134,15 +139,16 @@ function CloudWorkspace({ userId, signOut }: { userId: string; signOut: () => Pr
   const latest = useRef('');
   const queue = useRef(Promise.resolve());
   const pinKey = 'work-tracker-pin:' + userId;
-  const saveState = useMemo(() => (state: State) => {
+  const saveState = useMemo(() => (state: State, retry = false) => {
     const { pinHash, locked, ...workspace } = state;
     try { localStorage.setItem(pinKey, JSON.stringify({ pinHash, locked })); } catch { /* cloud records are independent of device storage */ }
     const payload = JSON.stringify(workspace);
-    if (payload === latest.current) return;
+    if (!retry && payload === latest.current) return;
     latest.current = payload;
     setStatus('Saving…');
     queue.current = queue.current.then(async () => {
-      if (payload !== latest.current || payload === saved.current || !supabase) return;
+      if (payload !== latest.current || !supabase) return;
+      if (payload === saved.current) { setStatus('Saved to your account'); return; }
       const nextRevision = crypto.randomUUID();
       try {
         const row = { workspace, revision: nextRevision };
@@ -195,7 +201,7 @@ function CloudWorkspace({ userId, signOut }: { userId: string; signOut: () => Pr
     {loadFailed && <button className="primary-btn" onClick={() => { setLoadFailed(false); setAttempt(x => x + 1); }}>Try again</button>}
   </main>;
 
-  return <App startingState={startingState} saveState={saveState} saveStatus={status} signOut={async () => {
+  return <App startingState={startingState} saveState={saveState} saveStatus={status} clearDevicePin={() => localStorage.removeItem(pinKey)} signOut={async () => {
     await queue.current;
     if (latest.current !== saved.current) throw new Error('Unsaved changes');
     await signOut();
