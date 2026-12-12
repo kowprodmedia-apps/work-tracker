@@ -61,3 +61,9 @@ create policy "employer reads published reports only" on public.work_entries
 
 -- Email confirmation and password recovery should be enabled in Supabase Auth.
 -- Quick unlock PIN is never sent to Supabase and must be hashed on-device.
+
+-- The project disables automatic Data API grants for newly created tables.
+-- Authenticated access is scoped by the row-level policies above.
+revoke all on public.profiles, public.employer_links, public.work_entries from anon;
+grant select, insert, update on public.profiles to authenticated;
+grant select, insert, update, delete on public.employer_links, public.work_entries to authenticated;
