@@ -121,7 +121,7 @@ function App({ startingState, saveState, saveStatus, signOut, clearDevicePin }: 
       <Icon name="lock" /><span>{state.pinHash ? 'Lock' : 'Set PIN'}</span>
     </button>
     <div className="mobile-nav-group">
-      {(['Mileage', 'Reports', 'Payments'] as const).map((item, index) => <button key={item} aria-current={page === item ? 'page' : undefined} className={page === item ? 'selected' : ''} onClick={() => setPage(item)}><Icon name={['route', 'file', 'wallet'][index]} /><span>{item}</span></button>)}
+      {(['Mileage', 'Payments'] as const).map((item, index) => <button key={item} aria-current={page === item ? 'page' : undefined} className={page === item ? 'selected' : ''} onClick={() => setPage(item)}><Icon name={['route', 'wallet'][index]} /><span>{item}</span></button>)}
     </div>
   </nav>
   </div>
