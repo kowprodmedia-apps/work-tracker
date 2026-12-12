@@ -1,8 +1,8 @@
-import { useEffect, useState, type FormEvent } from 'react';
+import { useEffect, useState, type FormEvent, type ReactNode } from 'react';
 import type { Session } from '@supabase/supabase-js';
 import { supabase } from './supabase';
 
-export function AccountPreview() {
+export function AccountPreview({ workspace }: { workspace? : (userId: string, signOut: () => Promise<void>) => ReactNode }) {
   const [session, setSession] = useState<Session | null>(null);
   const [loading, setLoading] = useState(Boolean(supabase));
   const [busy, setBusy] = useState(false);
@@ -85,19 +85,10 @@ export function AccountPreview() {
     }
   }
 
-  async function signOut() {
-    if (!supabase || busy) return;
-    setBusy(true);
-    setMessage('');
-    try {
-      const { error } = await supabase.auth.signOut({ scope: 'local' });
-      if (error) setMessage('Could not sign out. Please try again.');
-    } catch {
-      setMessage('Could not sign out. Please try again.');
-    } finally {
-      setBusy(false);
-    }
-  }
+  if (session && workspace) return workspace(session.user.id, async () => {
+    const { error } = await supabase!.auth.signOut({ scope: 'local' });
+    if (error) throw error;
+  });
 
   return (
     <main className="lock-screen">
@@ -105,10 +96,7 @@ export function AccountPreview() {
       <h1>Work Tracker</h1>
       {!supabase ? <p>Account access is unavailable in this build.</p>
         : loading ? <p role="status">Checking your session…</p>
-        : session ? <>
-          <p>You’re signed in. Your work records will be available here once cloud storage is connected.</p>
-          <button className="primary-btn" disabled={busy} onClick={signOut}>Sign out</button>
-        </> : (
+        : (
           <form key={String(creating)} onSubmit={submitAccount}>
             <h2>{creating ? 'Create an account' : 'Sign in'}</h2>
             <label>Email<input type="email" name="email" autoComplete="username" required /></label>
