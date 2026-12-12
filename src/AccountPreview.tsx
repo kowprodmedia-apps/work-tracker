@@ -33,7 +33,6 @@ export function AccountPreview() {
       };
       if (creating) {
         const redirect = new URL(window.location.pathname, window.location.origin);
-        redirect.searchParams.set('preview', 'account');
         const { data, error } = await supabase.auth.signUp({
           ...credentials,
           options: { emailRedirectTo: redirect.href },
@@ -80,7 +79,7 @@ export function AccountPreview() {
       {!supabase ? <p>Account access is unavailable in this build.</p>
         : loading ? <p role="status">Checking your session…</p>
         : session ? <>
-          <p>Signed in. This preview is for testing account access.</p>
+          <p>You’re signed in. Your work records will be available here once cloud storage is connected.</p>
           <button className="primary-btn" disabled={busy} onClick={signOut}>Sign out</button>
         </> : (
           <form key={String(creating)} onSubmit={submitAccount}>
@@ -99,7 +98,6 @@ export function AccountPreview() {
         <p>{notice}</p>
       </div>}
       {message && <p role="alert">{message}</p>}
-      <a href={window.location.pathname}>Open the fictional demo</a>
     </main>
   );
 }
