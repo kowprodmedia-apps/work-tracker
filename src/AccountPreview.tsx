@@ -39,6 +39,8 @@ export function AccountPreview() {
         });
         if (error?.code === 'email_address_not_authorized') {
           setMessage('This test project can only email Supabase team members. Use your project team email.');
+        } else if (error?.status === 429) {
+          setMessage('Email send limit reached. Wait an hour, then use Resend confirmation email on the sign-in screen.');
         } else if (error) {
           setMessage(error.message);
         } else if (!data.session) {
@@ -50,6 +52,31 @@ export function AccountPreview() {
         if (error) setMessage(error.code === 'email_not_confirmed'
           ? 'Confirm your email before signing in.'
           : 'Could not sign in. Check your email and password and try again.');
+      }
+    } catch {
+      setMessage('Could not reach Work Tracker. Try again in a moment.');
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function resendConfirmation(email: string) {
+    if (!supabase || busy) return;
+    setBusy(true);
+    setMessage('');
+    setNotice('');
+    try {
+      const { error } = await supabase.auth.resend({
+        type: 'signup',
+        email,
+        options: { emailRedirectTo: new URL(window.location.pathname, window.location.origin).href },
+      });
+      if (error?.status === 429) {
+        setMessage('Supabase has paused confirmation emails because the send limit was reached. Try again in an hour.');
+      } else if (error) {
+        setMessage(error.message);
+      } else {
+        setNotice('Confirmation requested. Check your inbox and spam folder.');
       }
     } catch {
       setMessage('Could not reach Work Tracker. Try again in a moment.');
@@ -87,6 +114,13 @@ export function AccountPreview() {
             <label>Email<input type="email" name="email" autoComplete="username" required /></label>
             <label>Password<input type="password" name="password" autoComplete={creating ? 'new-password' : 'current-password'} minLength={creating ? 8 : undefined} required /></label>
             <button className="primary-btn" disabled={busy}>{busy ? 'Please wait…' : creating ? 'Create account' : 'Sign in'}</button>
+            {!creating && <button type="button" className="outline-btn" disabled={busy} onClick={event => {
+              const form = event.currentTarget.form;
+              const email = form?.elements.namedItem('email');
+              if (email instanceof HTMLInputElement && email.reportValidity()) {
+                void resendConfirmation(email.value.trim());
+              }
+            }}>Resend confirmation email</button>}
             <button type="button" className="outline-btn" disabled={busy} onClick={() => {
               setCreating(!creating);
               setMessage('');
