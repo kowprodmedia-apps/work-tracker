@@ -43,7 +43,8 @@ export function AccountPreview() {
         } else if (error) {
           setMessage(error.message);
         } else if (!data.session) {
-          setNotice('If confirmation is required, check your inbox for a link. Return here to sign in after confirming.');
+          setCreating(false);
+          setNotice('Signup request accepted. Confirm your email before signing in. Check your inbox and spam folder for the confirmation link.');
         }
       } else {
         const { error } = await supabase.auth.signInWithPassword(credentials);
@@ -94,7 +95,9 @@ export function AccountPreview() {
             }}>{creating ? 'Back to sign in' : 'Create an account'}</button>
           </form>
         )}
-      {notice && !session && <p role="status">{notice}</p>}
+      {notice && !session && <div role="status" className="auth-info">
+        <p>{notice}</p>
+      </div>}
       {message && <p role="alert">{message}</p>}
       <a href={window.location.pathname}>Open the fictional demo</a>
     </main>
