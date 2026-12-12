@@ -6,6 +6,8 @@ export function AccountPreview() {
   const [session, setSession] = useState<Session | null>(null);
   const [loading, setLoading] = useState(Boolean(supabase));
   const [busy, setBusy] = useState(false);
+  const [creating, setCreating] = useState(false);
+  const [notice, setNotice] = useState('');
   const [message, setMessage] = useState('');
 
   useEffect(() => {
@@ -17,18 +19,38 @@ export function AccountPreview() {
     return () => data.subscription.unsubscribe();
   }, []);
 
-  async function signIn(event: FormEvent<HTMLFormElement>) {
+  async function submitAccount(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (!supabase || busy) return;
     const form = new FormData(event.currentTarget);
     setBusy(true);
     setMessage('');
+    setNotice('');
     try {
-      const { error } = await supabase.auth.signInWithPassword({
+      const credentials = {
         email: String(form.get('email')).trim(),
         password: String(form.get('password')),
-      });
-      if (error) setMessage('Could not sign in. Check your email and password and try again.');
+      };
+      if (creating) {
+        const redirect = new URL(window.location.pathname, window.location.origin);
+        redirect.searchParams.set('preview', 'account');
+        const { data, error } = await supabase.auth.signUp({
+          ...credentials,
+          options: { emailRedirectTo: redirect.href },
+        });
+        if (error?.code === 'email_address_not_authorized') {
+          setMessage('This test project can only email Supabase team members. Use your project team email.');
+        } else if (error) {
+          setMessage(error.message);
+        } else if (!data.session) {
+          setNotice('If confirmation is required, check your inbox for a link. Return here to sign in after confirming.');
+        }
+      } else {
+        const { error } = await supabase.auth.signInWithPassword(credentials);
+        if (error) setMessage(error.code === 'email_not_confirmed'
+          ? 'Confirm your email before signing in.'
+          : 'Could not sign in. Check your email and password and try again.');
+      }
     } catch {
       setMessage('Could not reach Work Tracker. Try again in a moment.');
     } finally {
@@ -60,12 +82,19 @@ export function AccountPreview() {
           <p>Signed in. This preview is for testing account access.</p>
           <button className="primary-btn" disabled={busy} onClick={signOut}>Sign out</button>
         </> : (
-          <form onSubmit={signIn}>
+          <form key={String(creating)} onSubmit={submitAccount}>
+            <h2>{creating ? 'Create an account' : 'Sign in'}</h2>
             <label>Email<input type="email" name="email" autoComplete="username" required /></label>
-            <label>Password<input type="password" name="password" autoComplete="current-password" required /></label>
-            <button className="primary-btn" disabled={busy}>{busy ? 'Signing in…' : 'Sign in'}</button>
+            <label>Password<input type="password" name="password" autoComplete={creating ? 'new-password' : 'current-password'} minLength={creating ? 8 : undefined} required /></label>
+            <button className="primary-btn" disabled={busy}>{busy ? 'Please wait…' : creating ? 'Create account' : 'Sign in'}</button>
+            <button type="button" className="outline-btn" disabled={busy} onClick={() => {
+              setCreating(!creating);
+              setMessage('');
+              setNotice('');
+            }}>{creating ? 'Back to sign in' : 'Create an account'}</button>
           </form>
         )}
+      {notice && !session && <p role="status">{notice}</p>}
       {message && <p role="alert">{message}</p>}
       <a href={window.location.pathname}>Open the fictional demo</a>
     </main>
