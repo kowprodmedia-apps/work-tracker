@@ -55,3 +55,30 @@ html[data-palette='fresh']:not([data-theme='dark']) .sidebar,html[data-palette='
   outline: 3px solid #9b3d32;
   outline-offset: 3px;
 }
+
+@media (max-width: 700px) {
+  .topbar-lock { display: none !important; }
+  .mobile-nav {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 54px minmax(0, 1fr);
+    align-items: start;
+    gap: 1px;
+  }
+  .mobile-nav-group { display: flex; min-width: 0; }
+  .mobile-nav-group button { font-size: clamp(9px, 2.8vw, 12px); }
+  .mobile-nav .mobile-lock {
+    width: 54px;
+    height: 54px;
+    min-height: 54px;
+    margin-top: -18px;
+    border-radius: 50%;
+    background: #ff806f;
+    color: #341813;
+    box-shadow: 0 3px 10px #34181340;
+    gap: 2px;
+    font-size: 11px;
+    line-height: 1;
+  }
+  .mobile-nav .mobile-lock svg { width: 23px; height: 23px; }
+  .mobile-nav .mobile-lock:focus-visible { outline: 3px solid #9b3d32; outline-offset: 3px; }
+}
